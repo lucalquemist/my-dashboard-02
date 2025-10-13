@@ -1,7 +1,11 @@
+'use client';
+
 import Link from "next/link";
 import Image from "next/image";
 import { SimplePokemon } from "../interfaces/simple-pokemon";
-import { IoHeartOutline } from "react-icons/io5";
+import { IoHeart, IoHeartOutline } from "react-icons/io5";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { toggleFavorite } from "@/store/pokemons/pokemons";
 
 interface Props {
     pokemon: SimplePokemon;
@@ -10,6 +14,12 @@ interface Props {
 export const PokemonCard = ({ pokemon }:Props) => {
 
     const { id, name } = pokemon; {}
+    const isFavorite = useAppSelector( state => !!state.pokemons.favorites[id] ) // al generar la tarjeta los que hacemos es consultar si existe este pokemon en el estado
+    const dispatch = useAppDispatch();
+
+    const onToggle = () => {
+        dispatch( toggleFavorite(pokemon) );
+    }
 
     return (
 
@@ -35,37 +45,28 @@ export const PokemonCard = ({ pokemon }:Props) => {
                     </div>
                 </div>
                 <div className="border-b">
-                    <Link href="/account/campaigns" className="px-4 py-2 hover:bg-gray-100 flex items-center" >
+                    <div 
+                        onClick={ onToggle }
+                        className="px-4 py-2 hover:bg-gray-100 flex items-center cursor-pointer" >
                         <div className="text-red-600">
-                            <IoHeartOutline />
+                            {
+                                isFavorite
+                                    ? (<IoHeart />)
+                                    : (<IoHeartOutline />)
+                            }
+                            
                         </div>
                         <div className="pl-3">
                             <p className="text-sm font-medium text-gray-800 leading-none">
-                                No es favorito
+                                {
+                                    isFavorite
+                                        ? 'Es favorito'
+                                        : 'No es favorito'
+                                }
                             </p>
-                            <p className="text-xs text-gray-500">View your campaigns</p>
+                            <p className="text-xs text-gray-500">Click para cambiar</p>
                         </div>
-                    </Link>
-                    <Link href="/account/donations" className="px-4 py-2 hover:bg-gray-100 flex">
-
-                        <div className="text-gray-800">
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="1"
-                                viewBox="0 0 24 24"
-                                className="w-5 h-5"
-                            >
-                                <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                        </div>
-                        <div className="pl-3">
-                            <p className="text-sm font-medium text-gray-800 leading-none">Apariciones</p>
-                            <p className="text-xs text-gray-500">Capítulos en el anime en que aparece</p>
-                        </div>
-                    </Link>
+                    </div>
                 </div>
 
             </div>
